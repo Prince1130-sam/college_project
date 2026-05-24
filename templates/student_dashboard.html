@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #e6f0ff, #f2f9ff);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Layout */
+        .sidebar {
+            width: 260px;
+            background: #aad3e1;
+            padding: 20px;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            color: #222;
+        }
+
+        /* Profile */
+        .profile {
+            text-align: center;
+            position: relative;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #4680b2;
+            object-fit: cover;
+        }
+
+        .edit-icon {
+            position: absolute;
+            bottom: 20px;
+            right: 75px;
+            background: #4231c0;
+            color: #fff;
+            border-radius: 50%;
+            padding: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+        }
+
+        /* Attendance Summary */
+        .summary-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-item {
+            flex: 1;
+        }
+
+        .summary-item h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #444;
+        }
+
+        .summary-item p {
+            font-size: 24px;
+            margin: 8px 0 0;
+            font-weight: bold;
+            /* color: #4CAF50; */
+        }
+        
+    
+
+        /* Forms */
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        select,
+        button {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            opacity: 0.95;
+        }
+
+        .btn-link {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 8px 14px;
+            background: #333;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        .btn-link:hover{
+             background-color: #187bec;
+            opacity: 0.95;
+            transition-duration: 550ms;
+        }
+
+        .btn-link-logout{
+             display: inline-block;
+            margin-right: 10px;
+            padding: 8px 14px;
+            background: #333;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+        .btn-link-logout:hover{
+            background-color: #dc0909;
+            opacity: 0.95;
+            transition-duration: 550ms;
+            
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+
+        /* Flash */
+        .flash {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .flash.success {
+            background: #e6f9ec;
+            color: #166a2b;
+        }
+
+        .flash.info {
+            background: #e8f4ff;
+            color: #0b5dbd;
+        }
+
+        .flash.danger {
+            background: #ffecec;
+            color: #a12b2b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 350px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                box-shadow: none;
+                border-bottom: 1px solid #eee;
+            }
+
+            .edit-icon {
+                bottom: 20px;
+                right: 40%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="profile">
+            <img src="{{ url_for('static', filename='uploads/' ~ photo) }}" alt="Profile" class="avatar">
+            <button class="edit-icon" id="openModal">✏️</button>
+        </div>
+        <h3 style="text-align:center; margin-top:10px; ">{{ current_user.name  }}</h3>
+        <h4 style="text-align:start; margin-top:10;">{{ current_user.email }}</h4>
+        <h3 style="text-align:center; margin-top:10px; ">{{ current_user.year }}</h3>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="main">
+        <h2>Student Dashboard</h2>
+
+        <!-- Attendance Summary -->
+        <div class="summary-box">
+            <div class="summary-item"style="color: #4CAF50;">
+                <h3>Present</h3>
+                <p>{{ present }}</p>
+            </div>
+            <div class="summary-item" style="color: #b71919;">
+                <h3>Absent</h3>
+                <p>{{ absent }}</p>
+            </div>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- Attendance Form -->
+        <h3>Mark Attendance ({{ today.strftime('%d-%m-%Y') }})</h3>
+        <form method="POST" enctype="multipart/form-data" id="attendanceForm">
+            <label for="status">Status:</label>
+            <select name="status" id="status" required>
+                <option value="">Select</option>
+                <option value="Present" {% if attendance_status=='Present' %}selected{% endif %}>Present</option>
+                <option value="Absent" {% if attendance_status=='Absent' %}selected{% endif %}>Absent</option>
+            </select>
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+            <button type="submit" style="margin-top:12px;">Mark Attendance</button>
+        </form>
+
+        <hr>
+
+        <h3>Download Attendance Records</h3>
+        <a class="btn-link" href="{{ url_for('download_attendance', filetype='pdf') }}">Download PDF</a>
+        <a class="btn-link" href="{{ url_for('download_attendance', filetype='excel') }}">Download Excel</a>
+
+        <hr>
+        <p><a class="btn-link-logout" href="{{ url_for('logout') }}">Logout</a></p>
+    </div>
+
+    <!-- Modal for Photo Upload -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <h3>Update Profile Photo</h3>
+
+            <form method="POST" enctype="multipart/form-data" action="{{ url_for('student_dashboard') }}">
+                <input type="file" name="photo" accept="image/*" required>
+                <button type="submit">Upload</button>
+            </form>
+            <!-- ✅ Remove Photo Form -->
+            <form method="POST" action="{{ url_for('student_dashboard') }}">
+                <input type="hidden" name="remove_photo" value="1">
+                <button type="submit" style="background:#e74c3c; margin-top:10px;">Remove Photo</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Modal open/close
+        const modal = document.getElementById("photoModal");
+        const openModal = document.getElementById("openModal");
+        const closeModal = document.getElementById("closeModal");
+
+        openModal.onclick = () => modal.style.display = "flex";
+        closeModal.onclick = () => modal.style.display = "none";
+        window.onclick = (e) => { if (e.target == modal) modal.style.display = "none"; };
+
+        // Geolocation Attendance
+        document.getElementById('attendanceForm').addEventListener('submit', function (e) {
+            if (navigator.geolocation) {
+                e.preventDefault();
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    document.getElementById('latitude').value = pos.coords.latitude;
+                    document.getElementById('longitude').value = pos.coords.longitude;
+                    e.target.submit();
+                }, function () {
+                    if (confirm('Location denied — submit anyway?')) {
+                        e.target.submit();
+                    }
+                }, { timeout: 10000 });
+            }
+        });
+    </script>
+</body>
+
+</html>

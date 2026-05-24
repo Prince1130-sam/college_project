@@ -1,0 +1,11 @@
+Flask
+flask-bcrypt
+flask-login
+mysql-connector-python
+pandas
+openpyxl
+reportlab
+Flask-Mail
+Flask-Session
+pytz
+APScheduler

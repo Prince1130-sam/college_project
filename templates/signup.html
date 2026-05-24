@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Up</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      width: 350px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    form label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    form input,
+    form select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    form input:focus,
+    form select:focus {
+      border-color: #6a82fb;
+      box-shadow: 0 0 4px #6a82fb;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #6a82fb;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #5a6de0;
+    }
+
+    p {
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    p a {
+      color: #6a82fb;
+      text-decoration: none;
+    }
+
+    p a:hover {
+      text-decoration: underline;
+    }
+
+    .flash-message {
+      color: red;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Sign Up</h2>
+    <form method="POST">
+      <label>CR.No (10 digits):</label>
+      <input type="text" name="cr_no" pattern="\d{10}" required>
+
+      <label>Email:</label>
+      <input type="email" name="email" required>
+
+      <label>Password:</label>
+      <input type="password" name="password" required>
+
+      <label>Confirm Password:</label>
+      <input type="password" name="confirm_password" required>
+
+      <!-- ✅ Added Year -->
+      <label>Year:</label>
+      <select name="year" id="year" required>
+        <option value="">Select Year</option>
+        <option value="1">1st Year</option>
+        <option value="2">2nd Year</option>
+        <option value="3">3rd Year</option>
+      </select>
+
+      <!-- ✅ Added Semester -->
+      <label>Semester:</label>
+      <select name="semester" id="semester" required>
+        <option value="">Select Semester</option>
+      </select>
+
+      <button type="submit">Sign Up</button>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <p class="flash-message">{{ message }}</p>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <p><a href="/login">Login</a></p>
+  </div>
+
+  <script>
+    const yearSelect = document.getElementById("year");
+    const semesterSelect = document.getElementById("semester");
+
+    const semesterOptions = {
+      "1": ["1st Semester", "2nd Semester"],
+      "2": ["3rd Semester", "4th Semester"],
+      "3": ["5th Semester", "6th Semester"]
+    };
+
+    yearSelect.addEventListener("change", function () {
+      const selectedYear = this.value;
+      semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+
+      if (selectedYear && semesterOptions[selectedYear]) {
+        semesterOptions[selectedYear].forEach((sem, index) => {
+          const option = document.createElement("option");
+          option.value = sem;
+          option.textContent = sem;
+          semesterSelect.appendChild(option);
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

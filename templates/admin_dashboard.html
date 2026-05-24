@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        table th {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .approved-yes {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .approved-no {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px 8px;
+            /* border: 1px solid #ccc; */
+            border-radius: 4px;
+            /* background: #f4f4f4; */
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            border-radius: 6px;
+            right: 0;
+        }
+
+        .dropdown-content form {
+            margin: 0;
+        }
+
+        .dropdown-content button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-content button:hover {
+            background-color: #f1f1f1;
+        }
+
+        .logout {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #e74c3c;
+            color: #fff;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout:hover {
+            opacity: 0.9;
+        }
+
+        /* Filter Section Styling */
+        .filter-form {
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: bold;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .filter-group button,
+        .filter-group a {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .filter-group a {
+            background-color: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Admin Dashboard</h2>
+
+        <!-- 🔹 Filter Section -->
+        <form method="get" action="{{ url_for('admin_dashboard') }}" class="filter-form">
+            <div class="filter-group">
+                <div>
+                    <label for="cr_no">CR.No:</label>
+                    <input type="text" name="cr_no" id="cr_no" placeholder="Enter CR.No"
+                        value="{{ selected_cr_no or '' }}">
+                </div>
+                
+               
+                <div>
+                    <button type="submit">Search</button>
+                    <!-- <a href="{{ url_for('admin_dashboard') }}">Reset</a> -->
+                    <a href="{{ url_for('admin_dashboard') }}">Show today</a>
+                    <a href="{{ url_for('create_user') }}"
+                        style="display:inline-block; margin-bottom:5px;margin-left: 500px; padding:5px 10px; background:#474df7; color:white; border-radius:5px; text-decoration:none;">
+                        Create User
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <!-- 🔹 Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Student Email</th>
+                    <th>CR.No</th>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Approved / Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>
+                        <img src="{{ url_for('static', filename='uploads/' ~ r.photo) }}" alt="Profile"
+                            style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
+                    </td>
+                    
+                    <td>{{ r.email }}</td>
+                    <td>{{ r.cr_no }}</td>
+                    <td>{{ r.year or '-' }}</td>
+                    <td>{{ r.semester or '-' }}</td>
+                    <td>{{ r.date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ r.status }}</td>
+                    <td>
+                        <span class="{{ 'approved-yes' if r.approved else 'approved-no' }}">
+                            {{ 'Yes' if r.approved else 'No' }}
+                        </span>
+                        <div class="dropdown">
+                            <span class="dropdown-toggle" onclick="toggleDropdown(this)">▼</span>
+                            <div class="dropdown-content">
+                                <form method="POST"
+                                    action="{{ url_for('update_approval', attendance_id=r.attendance_id, action='approve') }}">
+                                    <button type="submit">✔ Approve</button>
+                                </form>
+                                <form method="POST"
+                                    action="{{ url_for('update_approval', attendance_id=r.attendance_id, action='disapprove') }}">
+                                    <button type="submit">✘ Disapprove</button>
+                                </form>
+
+                                {% if r.role == 'student' %}
+                                <form method="POST" action="{{ url_for('make_admin', user_id=r.user_id) }}">
+                                    <button type="submit">Create Admin</button>
+                                </form>
+                                {% elif r.role == 'admin' %}
+                                <form method="POST" action="{{ url_for('remove_admin', user_id=r.user_id) }}">
+                                    <button type="submit">⬇ Remove Admin</button>
+                                </form>
+                               
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('delete_student', user_id=r.user_id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this student?');">
+                                    <button type="submit" style="color:red;">🗑 Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a class="logout" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <!-- 🔹 JS Section -->
+    <script>
+        // Dropdown Toggle
+        function toggleDropdown(el) {
+            const dropdown = el.nextElementSibling;
+            const isVisible = dropdown.style.display === "block";
+            document.querySelectorAll('.dropdown-content').forEach(dc => dc.style.display = "none");
+            dropdown.style.display = isVisible ? "none" : "block";
+        }
+
+        // Close dropdown on outside click
+        window.onclick = function (event) {
+            if (!event.target.matches('.dropdown-toggle')) {
+                document.querySelectorAll('.dropdown-content').forEach(dc => dc.style.display = "none");
+            }
+        }
+
+    
+
+        // Run once page loads
+        document.addEventListener("DOMContentLoaded", updateSemesterOptions);
+    </script>
+</body>
+
+</html>

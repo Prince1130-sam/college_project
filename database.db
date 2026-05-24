@@ -1,0 +1,28 @@
+
+CREATE DATABASE test_db;
+
+USE test_db;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cr_no VARCHAR(10) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'student') NOT NULL DEFAULT 'student',
+    name VARCHAR(100),
+    photo VARCHAR(255) DEFAULT 'default.png',
+     year VARCHAR(20),
+    semester VARCHAR(20)
+);
+
+CREATE TABLE attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    date DATE NOT NULL,
+    status ENUM('Present', 'Absent') NOT NULL,
+    approved BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (student_id) REFERENCES users(id)
+);
+
+INSERT INTO users (cr_no,  email, password, role,name,photo)
+VALUES ('123456',  'admin@prince.com', '$2y$10$ze0cjtzszoZXWOaT3HAz/uWhJK6zkKRtEAc.0tGP5HNfsZKvf3z1y', 'admin','prince','default.png' );

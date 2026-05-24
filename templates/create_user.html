@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Create User</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+
+        .form-container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .back {
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <a class="back" href="{{ url_for('admin_dashboard') }}">&larr; Back to Dashboard</a>
+        <h2>Create New User</h2>
+        <form method="POST">
+            <input type="text" name="cr_no" placeholder="CR Number" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+        
+        
+        <label>Year:</label>
+        <select name="year" id="year" required>
+            <option value="">Select Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+        </select>
+        <label>Semester:</label>
+        <select name="semester" id="semester" required>
+            <option value="">Select Semester</option>
+        </select>
+            <button type="submit">Create User</button>
+        </form>
+    </div>
+
+
+    <script>
+        const yearSelect = document.getElementById("year");
+        const semesterSelect = document.getElementById("semester");
+
+        const semesterOptions = {
+            "1": ["1st Semester", "2nd Semester"],
+            "2": ["3rd Semester", "4th Semester"],
+            "3": ["5th Semester", "6th Semester"]
+        };
+
+        yearSelect.addEventListener("change", function () {
+            const selectedYear = this.value;
+            semesterSelect.innerHTML = '<option value="">Select Semester</option>';
+
+            if (selectedYear && semesterOptions[selectedYear]) {
+                semesterOptions[selectedYear].forEach((sem, index) => {
+                    const option = document.createElement("option");
+                    option.value = sem;
+                    option.textContent = sem;
+                    semesterSelect.appendChild(option);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
